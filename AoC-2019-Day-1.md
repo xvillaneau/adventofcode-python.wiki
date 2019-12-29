@@ -130,7 +130,7 @@ Similarly to what we did in part 1, this function can then be applied to each li
 
 ### Simple implementation
 
-[Here is a full Python implementation to solve this puzzle](https://github.com/xvillaneau/adventofcode-python/blob/4bae9bb4bbd8a14d62a51071a0461cbf5e63cb79/aoc_2019/src/aoc_2019_standalone/day_01.py). It is a composition of all the code discussed previously, with each chunk made into its own function.
+[Here is a full Python implementation to solve this puzzle](https://github.com/xvillaneau/adventofcode-python/blob/2c57470caa7b762a5c01418c9c4a08368d942a06/aoc_2019/src/aoc_2019_standalone/day_01.py). It is a composition of all the code discussed previously, with each chunk made into its own function.
 
 The only additional part is the `main` function and its call. This isolates the main "puzzle solving" procedure and takes care of printing our result nicely. The script works by calling it with the path to the data file as argument, e.g.:
 
@@ -141,3 +141,15 @@ Day 1, part 2: 987654321
 ```
 
 The `if __name__ == "__main__"` section at the end ensures that `main` is only run automatically if the file is executed directly (as above). Nothing will happen if we're only importing this module's code from somewhere else. It is not always necessary, but making sure your code has no side-effects when imported is considered good practice. 
+
+### My implementation
+
+_Note:_ My "own" solutions use custom internal libraries for common Advent of Code solving, as well as some magic convenience tools to run the problem. I would also not consider this code "good practice".
+
+[Here is my own "final" implementation](https://github.com/xvillaneau/adventofcode-python/blob/2c57470caa7b762a5c01418c9c4a08368d942a06/aoc_2019/src/aoc_2019/day_01.py). This is roughly the same approach, with a few cosmetic differences:
+
+1. I'm using my own tools to implement the main call. In particular, the file parsing function is somewhere else.
+2. I moved the fuel computation out of its own function. This is a _bad practice_, but it's somehow twice (!) as fast. It seems that calling a function has a higher CPU cost than doing two operations inline.
+3. I'm using an assignment expression (`:=`) to set the fuel to its next value in the loop for part 2. This saves a couple lines of code, and is somehow slightly faster. I also think this is a specific case where an assignment expression is appropriate, maybe even better. But that's only my opinion, that tool is frowned upon by some in the Python community. Please note that this feature was introduced in Python 3.8 and won't work with earlier interpreters.
+
+This solution runs in 80 μs on my laptop (excluding input parsing), which isn't too bad. I also had an [other solution](https://github.com/xvillaneau/adventofcode-python/blob/4bae9bb4bbd8a14d62a51071a0461cbf5e63cb79/aoc_2019/src/aoc_2019/day_01.py) where I tried to be clever by using generator functions, but it was much slower and had no benefit over using a loop.
