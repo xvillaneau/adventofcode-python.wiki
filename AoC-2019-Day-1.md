@@ -2,6 +2,10 @@
 
 https://adventofcode.com/2019/day/1
 
+* [Part 1](#part-1)
+* [Part 2](#part-2)
+* [Implementations](#implementations)
+
 This is the first puzzle of the 2019 edition of Advent of Code. As per tradition, it's a relatively simple puzzle that's accessible to new programmers in look for a challenge. So I will be going a little more into the details than usual on this one.
 
 ## Part 1
