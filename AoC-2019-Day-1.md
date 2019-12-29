@@ -156,4 +156,8 @@ _Note:_ My "own" solutions use custom internal libraries for common Advent of Co
 2. I moved the fuel computation out of its own function. This is a _bad practice_, but it's somehow twice (!) as fast. It seems that calling a function has a higher CPU cost than doing two operations inline.
 3. I'm using an assignment expression (`:=`) to set the fuel to its next value in the loop for part 2. This saves a couple lines of code, and is somehow slightly faster. I also think this is a specific case where an assignment expression is appropriate, maybe even better. But that's only my opinion, that tool is frowned upon by some in the Python community. Please note that this feature was introduced in Python 3.8 and won't work with earlier interpreters.
 
+You can run this solution with:
+
+    ./run_aoc.py 2019 1
+
 This solution runs in 80 μs on my laptop (excluding input parsing), which isn't too bad. I also had an [other solution](https://github.com/xvillaneau/adventofcode-python/blob/4bae9bb4bbd8a14d62a51071a0461cbf5e63cb79/aoc_2019/src/aoc_2019/day_01.py) where I tried to be clever by using generator functions, but it was much slower and had no benefit over using a loop.
