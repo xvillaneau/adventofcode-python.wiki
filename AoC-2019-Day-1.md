@@ -18,9 +18,19 @@ The first part involves:
 This can be done in Python with:
 
 ```python
->>> mass = 1969
->>> (mass // 3) - 2
+def fuel_required(mass):
+    return (mass // 3) - 2
+```
+
+This seems to work as expected based on the examples:
+
+```python
+>>> fuel_required(14)
+2
+>>> fuel_required(1969)
 654
+>>> fuel_required(100756)
+33583
 ```
 
 The `//` operator here is the integral division, as opposed to `/` which is the floating-point division:
@@ -45,12 +55,15 @@ fuel = Math.floor(mass / 3) - 2
 The second challenge for beginners here will be to read the puzzle input file. It is a plain-text list of 100 numbers with one number per line. Here's a working (and relatively safe) solution:
 
 ```python
-numbers = []
-with open("data_2019_day_01.txt") as data:  # Or however you called your file
-    for line in data:  # Iterating over a file object yields its lines
-        line = line.strip()  # Remove the trailing \n if present
-        if line:  # Check that the line is not empty
-            numbers.append(int(line))  # Convert the line into a number
+def read_input_data(filename):
+    """Read the list of module masses"""
+    data = []
+    with open(filename, "r") as file:
+        for line in file:  # Iterating over a file object yields its lines
+            line = line.strip()  # Removes the trailing \n if present
+            if line:  # Check that the line is not empty
+                data.append(int(line))  # Convert the line into a number
+    return data
 ```
 
 There are ways to shorten the code above, but this implementation should safely handle cases where your list of numbers is terminated by one of more blank lines.
@@ -70,6 +83,26 @@ Alternatively, data science libraries like [Pandas](https://pandas.pydata.org/) 
 
 **Note:** I strongly recommend building your own library to read and parse simple files and keep it around for Advent of Code! Many puzzles will take this of input.
 
+### Running the whole thing
+
+Now that we can read a list of numbers and compute the fuel required to launch a given mass, we may assemble the bits together and solve the puzzle!
+
+Assuming you saved your input file as `aoc_2019_day_01_data.txt`, you can run this:
+```python
+>>> data = read_input_data("aoc_2019_day_01_data.txt")
+>>> total_fuel = 0
+>>> for mass in data:
+...     total_fuel += fuel_required(mass)
+...
+>>> total_fuel  # Will be your answer, not necessarily that
+123456789
+```
+
+Since we're adding numbers together, a more elegant way would be:
+```python
+total_fuel = sum(fuel_required(mass) for mass in data)
+```
+
 ## Part 2
 
 If you are new to Advent of Code, welcome to your first "part two"! This second half of the issue is always hidden until you solve (and submit your solution to) part one. Typically, part two introduces new details that take the problem a little further. If you're lucky, you might be able to re-use most of your code from part 1! If not, you might be in for a wild ride of re-factoring and optimization…
@@ -80,49 +113,31 @@ Here is an implementation using a loop:
 
 ```python
 def total_fuel_required(mass):
+    """Total amount of fuel needed to fly a module"""
     total_fuel = 0
-    fuel = (mass // 3) - 2  # Fuel for flying the module mass
+    fuel = fuel_required(mass)  # Fuel for flying the module mass
     while fuel > 0:  # Check if we're done
         total_fuel += fuel  # Add the current result to the total
-        fuel = (fuel // 3) - 2  # Compute the fuel needed to fly that fuel
+        fuel = fuel_required(fuel)  # Compute the fuel needed to fly that fuel
     return total_fuel
 ```
 
-This function can then be applied to each line in the input to get the total fuel required.
+You may have noticed that I did not re-write the fuel calculation explicitly. This is an example of code modularity put to good use! By making the part 1 solution into its own function, we are able to re-use it in part 2 without having to repeat ourselves. And if this was "real" code, then only one part of the code would need to be modified if we ever wanted to compute the fuel differently.
 
-## Example implementation
+Similarly to what we did in part 1, this function can then be applied to each line in the input to get the total fuel required
 
-Here is a full Python implementation to solve this puzzle:
+## Implementations
 
-```python
-def fuel_required(mass):
-    return (mass // 3) - 2
+### Simple implementation
 
-def total_fuel_required(mass):
-    total_fuel = 0
-    fuel = fuel_required(mass)
-    while fuel > 0:
-        total_fuel += fuel
-        fuel = fuel_required(fuel)
-    return total_fuel
+[Here is a full Python implementation to solve this puzzle](https://github.com/xvillaneau/adventofcode-python/blob/4bae9bb4bbd8a14d62a51071a0461cbf5e63cb79/aoc_2019/src/aoc_2019_standalone/day_01.py). It is a composition of all the code discussed previously, with each chunk made into its own function.
 
-def read_input_data(filename):
-    data = []
-    with open(filename, "r") as data:
-        for line in data:
-            line = line.strip()
-            if line:
-                data.append(int(line))
-    return data
+The only additional part is the `main` function and its call. This isolates the main "puzzle solving" procedure and takes care of printing our result nicely. The script works by calling it with the path to the data file as argument, e.g.:
 
-def main(filename):
-    data = read_input_data(filename)
-    part_1 = sum(fuel_required(mass) for mass in data)
-    print("Day 1, part 1:", part_1)
-    part_2 = sum(total_fuel_required(mass) for mass in data)
-    print("Day 1, part 2:", part_2)
-
-if __name__ == "__main__":
-    # Will only run if this file is executed directly
-    main("aoc_2019_day_01_data.txt")
 ```
+$ python aoc_2019/src/aoc_2019_standalone/day_01.py aoc_2019/data/day_01.txt
+Day 1, part 1: 123456789
+Day 1, part 2: 987654321
+```
+
+The `if __name__ == "__main__"` section at the end ensures that `main` is only run automatically if the file is executed directly (as above). Nothing will happen if we're only importing this module's code from somewhere else. It is not always necessary, but making sure your code has no side-effects when imported is considered good practice. 
