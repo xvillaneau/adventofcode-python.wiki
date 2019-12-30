@@ -6,7 +6,7 @@ https://adventofcode.com/2019/day/1
 * [Part 2](#part-2)
 * [Implementations](#implementations)
 
-This is the first puzzle of the 2019 edition of Advent of Code. As per tradition, it's a relatively simple puzzle that's accessible to new programmers in look for a challenge. So I will be going a little more into the details than usual on this one.
+This is the first puzzle of the 2019 edition of Advent of Code. As per tradition, it's a relatively simple puzzle that's accessible to new programmers in look for a challenge. So I will be going a little deeper into the details this time.
 
 ## Part 1
 
@@ -85,11 +85,11 @@ ValueError: invalid literal for int() with base 10: ''
 
 Alternatively, data science libraries like [Pandas](https://pandas.pydata.org/) have [built-in tools](https://pandas.pydata.org/pandas-docs/stable/user_guide/io.html) to read numeric data from files.
 
-**Note:** I strongly recommend building your own library to read and parse simple files and keep it around for Advent of Code! Many puzzles will take this of input.
+**Note:** I strongly recommend building your own library to read and parse simple files and keep it around for Advent of Code! Many puzzles will take this kind of input.
 
 ### Running the whole thing
 
-Now that we can read a list of numbers and compute the fuel required to launch a given mass, we may assemble the bits together and solve the puzzle!
+Now that we are able to read a list of numbers and compute the fuel required to launch a given mass, we can assemble the bits together and solve the puzzle!
 
 Assuming you saved your input file as `aoc_2019_day_01_data.txt`, you can run this:
 ```python
@@ -134,7 +134,7 @@ Similarly to what we did in part 1, this function can then be applied to each li
 
 ### Simple implementation
 
-[Here is a full Python implementation to solve this puzzle](https://github.com/xvillaneau/adventofcode-python/blob/2c57470caa7b762a5c01418c9c4a08368d942a06/aoc_2019/src/aoc_2019_standalone/day_01.py). It is a composition of all the code discussed previously, with each chunk made into its own function.
+[Here is a full Python implementation to solve this puzzle](https://github.com/xvillaneau/adventofcode-python/blob/master/aoc_2019/src/aoc_2019_standalone/day_01.py). It is a composition of all the code discussed previously, with each chunk made into its own function.
 
 The only additional part is the `main` function and its call. This isolates the main "puzzle solving" procedure and takes care of printing our result nicely. The script works by calling it with the path to the data file as argument, e.g.:
 
@@ -150,7 +150,7 @@ The `if __name__ == "__main__"` section at the end ensures that `main` is only r
 
 _Note:_ My "own" solutions use custom internal libraries for common Advent of Code solving, as well as some magic convenience tools to run the problem. I would also not consider this code "good practice".
 
-[Here is my own "final" implementation](https://github.com/xvillaneau/adventofcode-python/blob/2c57470caa7b762a5c01418c9c4a08368d942a06/aoc_2019/src/aoc_2019/day_01.py). This is roughly the same approach, with a few cosmetic differences:
+[Here is my own "final" implementation](https://github.com/xvillaneau/adventofcode-python/blob/master/aoc_2019/src/aoc_2019/day_01.py). This is roughly the same approach, with a few cosmetic differences:
 
 1. I'm using my own tools to implement the main call. In particular, the file parsing function is somewhere else.
 2. I moved the fuel computation out of its own function. This is a _bad practice_, but it's somehow twice (!) as fast. It seems that calling a function has a higher CPU cost than doing two operations inline.
