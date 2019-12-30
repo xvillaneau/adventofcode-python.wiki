@@ -2,6 +2,11 @@
 
 https://adventofcode.com/2019/day/2
 
+* [Part 1](#part-1)
+* [Part 2](#part-2)
+* [Implementations](#implementations)
+* [Trivia](#trivia)
+
 Today we are introduced to the cornerstone of the entire 2019 event: the Intcode computer! Nearly half this year's puzzles depend on it, so it is important to get it right. For now, we will only implementing a few basic features of this computer.
 
 ## Part 1
@@ -162,30 +167,72 @@ In this particular problem, we also need two specific steps:
 1. write the noun and verb to addresses 1 and 2 respectively at the start,
 2. read and return the value at address 0 at the end.
 
-The "better" approach would be to call the computer function from a new different function, but in this case I think modifying the function is easier. Here's the new code:
+The better approach here is to re-use the function we just wrote:
 
 ```python
-def run_computer(code, noun, verb):
+def gravity_assist(code, noun, verb):
+    code[1], code[2] = noun, verb
+    return run_computer(code)[0]
+```
+
+Note that this function mutates the code, but in our use case that's acceptable (and it saves us from copying the code twice). This is a fixable problem though.
+
+Alternatively, we can modify the `run_computer` function to specifically fit our needs. Here's how that might look:
+
+```python
+def gravity_assist(code, noun, verb):
     memory = code.copy()
     memory[1], memory[2] = noun, verb
 
-    p = 0
+    pointer = 0
     while True:
-        opcode = memory[p]
+        opcode = memory[pointer]
         if opcode == 99:
             return memory[0]
-        a, b, c = memory[p + 1 : p + 4]
+        arg_1, arg_2, arg_3 = memory[pointer + 1 : pointer + 4]
         if opcode == 1:
-            memory[c] = memory[a] + memory[b]
+            memory[arg_3] = memory[arg_1] + memory[arg_2]
         elif opcode == 2:
-            memory[c] = memory[a] * memory[b]
+            memory[arg_3] = memory[arg_1] * memory[arg_2]
         else:
             raise ValueError(f"Got unknown opcode {opcode}")
-        p += 4
+        pointer += 4
 ```
 
 Here are the modifications I made:
 1. Addresses 1 and 2 are initialized to the noun and verb values right after the input is copied. I did this using the "unpacking" syntax, which allows multiple assignments to be made in a single line.
-2. The same was done for reading the arguments, but the other way around (unpacking three memory addresses into three variables). Note the end index `p + 4`, used here so that `p + 3` is included. The argument variables were shortened to `a`, `b`, and `c`.
-3. The pointer variable was shortened to `p`.
-4. Since all that happen after breaking out of the loop was to end the program, `break` has been replaced by `return memory[0]`. Note that we're only interested in knowing the value at address 0.
+2. The same was done for reading the arguments, but the other way around (unpacking three memory addresses into three variables). Note the end index `p + 4`, used here so that `p + 3` is included.
+3. Since all that happen after breaking out of the loop was to end the program, `break` has been replaced by `return memory[0]`.
+
+The code above is probably the easiest to write for this particular puzzle, but the problem description makes it clear that we will be re-using our intcode computer. We might as well keep it separate now.
+
+## Part 2
+
+In part 1, we were asked to run the program using the inputs `noun = 12` and `verb = 2`. Now, we are asked to run the program for many different inputs until we found the answer we wanted. This can be implemented using two nested loops:
+
+```python
+def find_input_values(code, result):
+    for noun in range(100):
+        for verb in range(100):
+            if gravity_assist(code, noun, verb) == result:
+                return noun * 100 + verb
+```
+
+At this point, our decision to write the code for part 1 inside functions helps us again. Also, our decision to not modify the code (not too much at least, only noun and verb are mutated) allows us to simplify the implementation.
+
+Here's an alternative implementation using a generator expression, which I think is more readable (and I believe slightly faster):
+
+```python
+def find_input_values(code, target):
+    """Find which input returns the given target. The hard way."""
+    return next(
+        noun * 100 + verb
+        for noun in range(100)
+        for verb in range(100)
+        if gravity_assist(code, noun, verb) == target
+    )
+```
+
+## Implementations
+
+## Trivia
