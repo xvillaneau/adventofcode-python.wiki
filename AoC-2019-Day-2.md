@@ -258,3 +258,14 @@ This approach is _much_ faster since we need only three runs instead of thousand
 The drawback of the approach is that it makes a lot of assumptions. Maybe I'll try to find input from other people and try it out.
 
 ## Trivia
+
+This puzzle has several interesting Apollo program references.
+
+The 1202 program alarm was raised when the scheduler of the Apollo Guidance Computer (AGC) overflowed. In practice, this (very roughly) meant that low-priority tasks were being dropped in favor of high-priority real-time jobs. This alarm famously occurred during the lunar landing of Apollo 11. 
+
+The terms "noun" and "verb" are also AGC terminology. This was the system by which the Apollo crew interacted with the computer, where they would need to enter numbers to run commands, change the mission status, etc. In the case of Apollo 14, those commands were even used to directly modify bits in memory to save the mission.
+
+Some related documents:
+* [_Apollo 11's "1202 Alarm" Explained_](https://youtu.be/kGD0zEbiDPQ) (video) by Vintage Space.
+* [_The Computer Hack That Saved Apollo 14_](https://youtu.be/wSSmNUl9Snw), a great video by Scott Manley on the details of how the noun/verb syntax was used to trick the AGC to not accidentally abort the landing.
+* [A "gentle" introduction to the AGC](https://www.ibiblio.org/apollo/ForDummies.html) by Virtual AGC.
