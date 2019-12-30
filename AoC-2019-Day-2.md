@@ -257,6 +257,12 @@ This approach is _much_ faster since we need only three runs instead of thousand
 
 The drawback of the approach is that it makes a lot of assumptions. Maybe I'll try to find input from other people and try it out.
 
+You can run this solution using:
+
+```
+./run_aoc.py 2019 2
+```
+
 ## Trivia
 
 This puzzle has several interesting Apollo program references.
