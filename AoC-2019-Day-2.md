@@ -235,4 +235,26 @@ def find_input_values(code, target):
 
 ## Implementations
 
+### Simple implementation
+
+[Here is the full code where everything we studied above is assembled together](https://github.com/xvillaneau/adventofcode-python/blob/b04a76aa42c14d86980c9f46b42395d07f451bbc/aoc_2019/src/aoc_2019_standalone/day_02.py). Just like day 1, a simple main that expects the path to the input file as argument was implemented. Otherwise the code is the same. 
+
+Despite how heavy part 2 might seem (the intcode computer has to run thousands of times), this implementation easily runs under a second. Depending on your hardware, you should observe timings between 10 ms and 100 ms.
+
+### My implementation
+
+[Here is my own "final" code for the puzzle](https://github.com/xvillaneau/adventofcode-python/blob/b04a76aa42c14d86980c9f46b42395d07f451bbc/aoc_2019/src/aoc_2019/day_02.py). Outside of my custom tooling for the main, here are the notable differences:
+
+First, I am using my full implementation of the intcode computer, imported from its own module. It is much more complicated than our code here; I will explain how it works later, once all the intcode concepts have been introduced. All you need to know here is that:
+
+* The `CodeRunner` object is instantiated by passing the parsed code, and it initially does nothing.
+* It has a `code` attribute that represents the current memory, which we use here to manually set our input.
+* The `run_full()` method just runs the computer until the halt instruction is reached.
+
+Secondly, my part 2 implementation uses a very different approach than the "brute" one. I have observed that the output (for the code I was given) was a linear combination of the inputs. In other words we can write `output = constant + dn * noun + dv * verb`, therefore by computing those constants we can predict our input values for a given output with only very few runs of the intcode computer (three exactly).
+
+This approach is _much_ faster since we need only three runs instead of thousands. If the problem had been in a larger input space (say 10,000 x 10,000), the brute-force approach would have taken much longer (dozens of seconds at least). In this particular case that's a little overkill, but I wouldn't settle for anything that ran over a millisecond…
+
+The drawback of the approach is that it makes a lot of assumptions. Maybe I'll try to find input from other people and try it out.
+
 ## Trivia
