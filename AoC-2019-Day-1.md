@@ -134,30 +134,47 @@ Similarly to what we did in part 1, this function can then be applied to each li
 
 ### Simple implementation
 
-[Here is a full Python implementation to solve this puzzle](https://github.com/xvillaneau/adventofcode-python/blob/master/aoc_2019/src/aoc_2019_standalone/day_01.py). It is a composition of all the code discussed previously, with each chunk made into its own function.
+[Here is a full Python implementation to solve this puzzle](https://github.com/xvillaneau/adventofcode-python/blob/master/aoc_2019/src/aoc_2019_standalone/day_01.py). You can run it with:
 
-The only additional part is the `main` function and its call. This isolates the main "puzzle solving" procedure and takes care of printing our result nicely. The script works by calling it with the path to the data file as argument, e.g.:
+    ./run_aoc.py 2019 1 standalone
 
-```
-$ python aoc_2019/src/aoc_2019_standalone/day_01.py aoc_2019/data/day_01.txt
-Day 1, part 1: 123456789
-Day 1, part 2: 987654321
-```
-
-The `if __name__ == "__main__"` section at the end ensures that `main` is only run automatically if the file is executed directly (as above). Nothing will happen if we're only importing this module's code from somewhere else. It is not always necessary, but making sure your code has no side-effects when imported is considered good practice. 
+It is a composition of all the code discussed previously, with each chunk made into its own function. The main differences with all the code we previously discussed are:
+1. The `read_input_data` function no longer takes a file name as input but the file contents directly. That's because my custom Advent of Code framework takes care of finding the data and reading it.
+2. There is a `main` function is where all the logic is wired together. You may not be familiar with the `yield` keyword I'm using, but don't worry too much about it. The idea is that the first `yield` sends the answer for the first part back the caller, and the second sends the one for the second part.
+3. The `if __name__ == "__main__"` section at the end allows the `main` to run if the file is executed directly. In this particular case, this structure allows you to test the script directly (without going through my custom runner) by calling it with `python` and specifying the path to the data file as a positional argument. Using the runner is easier though. I will be keeping those "main" sections in the examples for clarity.
 
 ### My implementation
 
 _Note:_ My "own" solutions use custom internal libraries for common Advent of Code solving, as well as some magic convenience tools to run the problem. I would also not consider this code "good practice".
 
-[Here is my own "final" implementation](https://github.com/xvillaneau/adventofcode-python/blob/master/aoc_2019/src/aoc_2019/day_01.py). This is roughly the same approach, with a few cosmetic differences:
-
-1. I'm using my own tools to implement the main call. In particular, the file parsing function is somewhere else.
-2. I moved the fuel computation out of its own function. This is a _bad practice_, but it's somehow twice (!) as fast. It seems that calling a function has a higher CPU cost than doing two operations inline.
-3. I'm using an assignment expression (`:=`) to set the fuel to its next value in the loop for part 2. This saves a couple lines of code, and is somehow slightly faster. I also think this is a specific case where an assignment expression is appropriate, maybe even better. But that's only my opinion, that tool is frowned upon by some in the Python community. Please note that this feature was introduced in Python 3.8 and won't work with earlier interpreters.
-
-You can run this solution with:
+[Here is my own "final" implementation](https://github.com/xvillaneau/adventofcode-python/blob/master/aoc_2019/src/aoc_2019/day_01.py). You can run this solution with:
 
     ./run_aoc.py 2019 1
 
-This solution runs in 80 μs on my laptop (excluding input parsing), which isn't too bad. I also had an [other solution](https://github.com/xvillaneau/adventofcode-python/blob/4bae9bb4bbd8a14d62a51071a0461cbf5e63cb79/aoc_2019/src/aoc_2019/day_01.py) where I tried to be clever by using generator functions, but it was much slower and had no benefit over using a loop.
+This is roughly the same approach, with a few cosmetic differences. Generally speaking, I've made the code more concise (and less modular, which is arguably a bad practice). I'm also using my own tools to parse the input file.
+
+The part 2 calculation is a quite different: instead of calculating the total fuel for each module and summing them separately, I sum the fuel weights in one pass. But what's likely most confusing here are the mechanics around the `fuel` variable in the loop:
+
+```python
+total_fuel = 0
+for fuel in numbers:
+    while (fuel := fuel // 3 - 2) > 0:
+        total_fuel += fuel
+```
+
+I am using an assignment expression (`:=`) to set the fuel to its next value in the `while` loop. This is a relatively new Python 3.8 feature so it is normal if you are not familiar with it. The way it works is as follows:
+
+1. The outer `for` loop goes through the values in `numbers` (a list of integers). So at the start of every iteration, `fuel` holds the weight of a module. Let's say for example that `fuel` is set to 1969.
+2. We are now inside the outer loop and reach the test for the inner loop. First the right side of the assignment expression (`fuel // 3 - 2`) is evaluated using the current value of `fuel`, so the result is 654.
+3. `fuel` is reassigned to that value, _and_ the value is returned to the outer expression.
+4. The inner `while` loop tests against the new evaluated value. Here `654 > 0` is true so the loop runs.
+5. `total_fuel` is incremented by the new value `fuel` is assigned to, so 654.
+6. Back the the `while` line, operations from step 2. are repeated.
+7. The loop runs with the consecutive values of `fuel` (216, 70, 21, 5) and eventually reaches a terminating value (here `5 // 3 - 2 == -1`). The `while` loop is exited.
+8. We go back to the outer `for` which assigns the next value in `numbers` to `fuel`, and the entire cycle repeats.
+
+Note that the parenthesis in the `while` line are important. Writing `fuel := fuel // 3 - 2 > 0` is syntaxically correct but evaluates all of `fuel // 3 - 2 > 0` and would set `fuel` to `True` or `False`. 
+
+This saves a couple lines of code, and is somehow slightly faster. I also think this is a specific case where an assignment expression is appropriate and feels more elegant than writing the reassignment separately. But that's only my opinion, that tool is frowned upon by some in the Python community.
+
+This solution runs in 100 μs on my laptop, compared to 200 μs for the example solution. Which is arguably not worth the loss of modularity and readability. I also had an [other solution](https://github.com/xvillaneau/adventofcode-python/blob/4bae9bb4bbd8a14d62a51071a0461cbf5e63cb79/aoc_2019/src/aoc_2019/day_01.py) where I tried to be clever by using generator functions, but it was much slower and had no benefit over using a loop.
