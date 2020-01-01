@@ -59,7 +59,6 @@ with open(filename, "r") as file:
     full_program = file.read()
     for num in full_program.split(","):
         numbers.append(int(num))
-return numbers
 ```
 
 You can read more on list comprehensions at [Real Python's excellent tutorial](https://realpython.com/list-comprehension-python/).
@@ -237,15 +236,21 @@ def find_input_values(code, target):
 
 ### Simple implementation
 
-[Here is the full code where everything we studied above is assembled together](https://github.com/xvillaneau/adventofcode-python/blob/b04a76aa42c14d86980c9f46b42395d07f451bbc/aoc_2019/src/aoc_2019_standalone/day_02.py). Just like day 1, a simple main that expects the path to the input file as argument was implemented. Otherwise the code is the same. 
+[Here is the full code where everything we studied above is assembled together](https://github.com/xvillaneau/adventofcode-python/blob/master/aoc_2019/src/aoc_2019_standalone/day_02.py). You can run it with:
 
-Despite how heavy part 2 might seem (the intcode computer has to run thousands of times), this implementation easily runs under a second. Depending on your hardware, you should observe timings between 10 ms and 100 ms.
+    ./run_aoc.py 2019 2 standalone
+
+Just like day 1, a simple main that expects the path to the input file as argument was implemented. Otherwise the code is the same. 
+
+Despite how heavy part 2 might seem (the intcode computer has to run thousands of times), this implementation easily runs under a second. The timings I get are around 50 ms.
 
 ### My implementation
 
-[Here is my own "final" code for the puzzle](https://github.com/xvillaneau/adventofcode-python/blob/b04a76aa42c14d86980c9f46b42395d07f451bbc/aoc_2019/src/aoc_2019/day_02.py). Outside of my custom tooling for the main, here are the notable differences:
+[Here is my own "final" code for the puzzle](https://github.com/xvillaneau/adventofcode-python/blob/master/aoc_2019/src/aoc_2019/day_02.py). You can run this solution using:
 
-First, I am using my full implementation of the intcode computer, imported from its own module. It is much more complicated than our code here; I will explain how it works later, once all the intcode concepts have been introduced. All you need to know here is that:
+    ./run_aoc.py 2019 2
+
+Here are the notable differences. First, I am using my full implementation of the intcode computer, imported from [its own module](https://github.com/xvillaneau/adventofcode-python/blob/master/aoc_2019/src/aoc_2019/intcode.py) It is much more complicated than our code here; I will explain how it works later, once all the intcode concepts have been introduced. All you need to know here is that:
 
 * The `CodeRunner` object is instantiated by passing the parsed code, and it initially does nothing.
 * It has a `code` attribute that represents the current memory, which we use here to manually set our input.
@@ -253,15 +258,9 @@ First, I am using my full implementation of the intcode computer, imported from 
 
 Secondly, my part 2 implementation uses a very different approach than the "brute" one. I have observed that the output (for the code I was given) was a linear combination of the inputs. In other words we can write `output = constant + dn * noun + dv * verb`, therefore by computing those constants we can predict our input values for a given output with only very few runs of the intcode computer (three exactly).
 
-This approach is _much_ faster since we need only three runs instead of thousands. If the problem had been in a larger input space (say 10,000 x 10,000), the brute-force approach would have taken much longer (dozens of seconds at least). In this particular case that's a little overkill, but I wouldn't settle for anything that ran over a millisecond…
+This approach is _much_ faster (around 100×) since we need only three runs instead of thousands. If the problem had been in a larger input space (say 10,000 x 10,000), the brute-force approach would have been impractical. In this particular case that's a little overkill, but I wouldn't settle for anything that ran over a millisecond…
 
 The drawback of the approach is that it makes a lot of assumptions. Maybe I'll try to find input from other people and try it out.
-
-You can run this solution using:
-
-```
-./run_aoc.py 2019 2
-```
 
 ## Trivia
 
@@ -274,4 +273,4 @@ The terms "noun" and "verb" are also AGC terminology. This was the system by whi
 Some related documents:
 * [_Apollo 11's "1202 Alarm" Explained_](https://youtu.be/kGD0zEbiDPQ) (video) by Vintage Space.
 * [_The Computer Hack That Saved Apollo 14_](https://youtu.be/wSSmNUl9Snw), a great video by Scott Manley on the details of how the noun/verb syntax was used to trick the AGC to not accidentally abort the landing.
-* [A "gentle" introduction to the AGC](https://www.ibiblio.org/apollo/ForDummies.html) by Virtual AGC.
+* [A gentle introduction to the AGC](https://www.ibiblio.org/apollo/ForDummies.html) by Virtual AGC.
